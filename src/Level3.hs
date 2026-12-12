@@ -6,20 +6,20 @@ import Control.Monad.Writer.Strict
 import Data.Bifunctor (bimap)
 import Data.Foldable (foldlM)
 import Data.Functor.Identity
-import MetaUtils (todo)
+import MetaUtils (todo, todoImpl, todoTransImpl)
 
 
 -- 3.1. Два независимых журнала.
 --
 -- В ДЗ 10 Point выполнял вычисление отдельно для каждой координаты.
--- PointT добавляет эффекты внутри каждой из них. Реализуйте Applicative,
+-- PointT добавляет эффекты внутри каждой из них. Реализуйте Functor, Applicative,
 -- Monad и MonadTrans. Затем с помощью Writer сложите координаты списка точек.
 -- Каждая координата ведёт свой журнал с числами через точку с запятой.
 -- runPoint (sumPointsLogged [mkPoint 1 2, mkPoint 3 4])
 --   ~> ((4, "1;3;"), (6, "2;4;"))
 
 newtype PointT m a = PointT { runPointT :: (m a, m a) }
-  deriving (Eq, Show, Functor)
+  deriving (Eq, Show)
 
 type Point = PointT Identity
 
@@ -29,15 +29,13 @@ mkPoint x y = PointT (Identity x, Identity y)
 runPoint :: Point a -> (a, a)
 runPoint (PointT (Identity x, Identity y)) = (x, y)
 
-instance Applicative m => Applicative (PointT m) where
-  pure = todo "pointPure"
-  (<*>) = todo "pointApply"
+todoTransImpl ''Functor ''PointT
 
-instance Monad m => Monad (PointT m) where
-  (>>=) = todo "pointBind"
+todoTransImpl ''Applicative ''PointT
 
-instance MonadTrans PointT where
-  lift = todo "pointLift"
+todoTransImpl ''Monad ''PointT
+
+todoImpl ''MonadTrans ''PointT
 
 sumPointsLogged :: [Point Int] -> Point (Int, String)
 sumPointsLogged = unwrap . foldlM folder 0 . map wrap

@@ -4,6 +4,7 @@ module TodoMacro
     module Control.Exception
   , module TodoException
   , todoImpl
+  , todoTransImpl
   ) where
 
 import Control.Exception (throw)
@@ -62,7 +63,17 @@ mkInstanceTarget ClassInfo{..} DataInfo{..} = do
   pure $ foldl AppT (ConT className) (otherVars ++ [specializedData])
 
 todoImpl :: Name -> Name -> Q [Dec]
-todoImpl className dataName = do
+todoImpl = makeTodoImpl (const (pure []))
+
+-- | Заглушка для класса C и трансформера T с внутренним контекстом C m.
+-- Например, todoTransImpl ''Applicative ''PointT требует Applicative m.
+todoTransImpl :: Name -> Name -> Q [Dec]
+todoTransImpl = makeTodoImpl \case
+  AppT cls@(ConT _) (AppT _ inner) -> pure [AppT cls inner]
+  _ -> fail "expected a unary class applied to a transformer with an inner parameter"
+
+makeTodoImpl :: (Type -> Q Cxt) -> Name -> Name -> Q [Dec]
+makeTodoImpl contextFor className dataName = do
   (classInfo, sigs) <- reify className >>= \case
     ClassI (ClassD _ _ tyParams _ sigs) _ | KindedTV _ _ kind <- last tyParams -> do
       let classNParams = length tyParams
@@ -76,5 +87,6 @@ todoImpl className dataName = do
     TyConI (TySynD name [] _) | name == ''String -> pure 0 -- module of String differs across GHCs
     x -> fail $ "unsupported data, got " <> show x
   target <- mkInstanceTarget classInfo DataInfo {..}
+  context <- contextFor target
   let decls = map (sigToDec (show dataName) (show className)) $ filter isSigD sigs
-  pure [InstanceD Nothing [] target decls]
+  pure [InstanceD Nothing context target decls]

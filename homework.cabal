@@ -11,8 +11,9 @@ description:   Please see the README on GitHub at <https://github.com/fpcourse-m
 
 extra-doc-files:
   README.md
+  src/Level2.md
 
--- Вид домашки. Haskell (по умолчанию): задачи в src/Level*.hs, тесты в test/SpecLevel*.hs.
+-- Для Haskell условия находятся в src/Level1.hs, src/Level2.md и src/Level3.hs.
 -- λ-исчисление (+lambda): задачи в src/hw.lam, Haskell-уровней нет — библиотека homework
 -- не собирается, а тесты берут только src/hw.lam. Флаг включается в variant.project,
 -- который шаблон не трогает, поэтому `git pull template main` проходит без конфликтов.
@@ -100,9 +101,7 @@ library
   exposed-modules:
     Repl
     Level1
-    Level2
     Level3
-    Examples
     DataAccess.Attribute
     DataAccess.Example
     DataAccess.Exceptions

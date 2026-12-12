@@ -7,7 +7,9 @@ import Test.Prelude
 tests :: NamedTests
 tests = nameTests 3
   [ TestList
-      [ TestCase $ assertEqual "покомпонентное сложение с журналами"
+      [ TestCase $ assertEqual "fmap действует в обеих координатах"
+          ([2, 3], [10 :: Int]) (runPointT (fmap (+ 1) (PointT ([1, 2], [9]))))
+      , TestCase $ assertEqual "покомпонентное сложение с журналами"
           ((4, "1;3;"), (6, "2;4;")) $
           runPoint (sumPointsLogged [mkPoint 1 2, mkPoint 3 4])
       , TestCase $ assertEqual "пустой список" ((0, ""), (0, "")) (runPoint (sumPointsLogged []))

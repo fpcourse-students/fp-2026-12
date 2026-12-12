@@ -6,11 +6,12 @@ module DataAccess.Example where
 import Control.Monad.IO.Class
 import Data.Int
 import Data.Text (Text)
+import Data.Text qualified as Text
 import Data.Text.IO qualified as T
 import DataAccess.Prelude ((.==))
 import DataAccess.Prelude qualified as DA
 import GHC.Generics
-import Data.Text qualified as Text
+import MetaUtils (todo)
 
 data User = User
   { userId :: !Int64
@@ -34,3 +35,6 @@ exampleMain = DA.runSqlAction ":memory:" do
   liftIO $ T.putStrLn $ "Last added ids: " <> Text.pack (show n) <> ", " <> Text.pack (show m)
   user :: User <- DA.findOne ["id" .== n]
   liftIO $ print user
+
+registerUser :: Text -> DA.SqlAction User
+registerUser = todo ("registerUser" :: String)

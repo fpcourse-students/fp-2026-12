@@ -18,6 +18,7 @@ import DataAccess.SqlGen
 import DataAccess.Utils
 import Database.SQLite.Simple qualified as Sql
 import Database.SQLite.Simple.ToField qualified as Sql
+import MetaUtils (todo)
 
 query :: [Text] -> Sql.Query
 query = Sql.Query . T.concat
@@ -40,10 +41,7 @@ create target = executeAction_ $ query
     withoutInlineKey attr = attr { attrProps = (attrProps attr) { attrIsPK = False } }
 
 drop :: Schema carrier -> SqlAction ()
-drop Schema {..} = executeAction_ $ query
-  [ "DROP TABLE IF EXISTS "
-  , toSql schemaTableName
-  ]
+drop = todo ("drop" :: String)
 
 insert :: forall carrier . ToSchema carrier => carrier -> SqlAction Int64
 insert value = do
@@ -79,3 +77,9 @@ findOne = find >=> \case
   [] -> liftIO $ throwIO $
     DataAccessException "Expected at least one result, got none"
   result:_ -> pure result
+
+update :: forall row. ToSchema row => row -> SqlAction ()
+update = todo ("update" :: String)
+
+delete :: Schema row -> [QueryParamExpr] -> SqlAction ()
+delete = todo ("delete" :: String)

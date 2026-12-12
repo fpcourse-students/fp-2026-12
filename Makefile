@@ -88,6 +88,8 @@ submit: build
 GH ?= gh
 PUBLIC_REPO ?=
 SOLUTIONS_SOURCE ?=
+SOLUTION_FILES ?= src/Level1.hs src/Level3.hs \
+  src/DataAccess/Example.hs src/DataAccess/Attribute.hs src/DataAccess/Queries.hs src/DataAccess/SqlGen.hs
 
 .PHONY: checker-test checker-check tools-test check-starter check-report verify-build update-template release-status public-template solutions-sync publish-template release
 .PHONY: prepare-template
@@ -156,10 +158,11 @@ public-template:
 
 solutions-sync:
 	@test "$$(git branch --show-current)" = solutions
-	git restore --source=main --staged --worktree -- . ':(exclude)src/Level1.hs' ':(exclude)src/Level2.hs' ':(exclude)src/Level3.hs' ':(exclude)src/hw.lam'
+	@test -n "$(SOLUTION_FILES)" || { echo 'Укажите SOLUTION_FILES: файлы решений этой домашки.'; exit 1; }
+	git restore --source=main --staged --worktree -- . $(foreach file,$(SOLUTION_FILES),':(exclude)$(file)')
 	@if [ -n "$(SOLUTIONS_SOURCE)" ]; then \
-	  if [ -f "$(SOLUTIONS_SOURCE)/src/hw.lam" ]; then cp "$(SOLUTIONS_SOURCE)/src/hw.lam" src/; \
-	  else cp "$(SOLUTIONS_SOURCE)"/src/Level*.hs src/; fi; \
+	  for file in $(SOLUTION_FILES); do test -f "$(SOLUTIONS_SOURCE)/$$file" || exit 1; done; \
+	  for file in $(SOLUTION_FILES); do cp "$(SOLUTIONS_SOURCE)/$$file" "$$file" || exit 1; done; \
 	fi
 
 release:

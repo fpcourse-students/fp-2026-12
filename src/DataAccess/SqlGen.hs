@@ -28,7 +28,7 @@ instance ToSqlText AttrProps where
     [ toSql attrPropsTag
     , mWhen attrIsPK "PRIMARY KEY"
     , mWhen attrIsSerial "AUTOINCREMENT"
-    , mUnless attrIsNullable "NOT NULL"
+    , "NOT NULL"  -- TODO
     , mWhen attrIsUnique "UNIQUE"
     ]
 

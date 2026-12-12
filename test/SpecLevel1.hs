@@ -4,13 +4,15 @@ import Control.Monad.Except
 import Control.Monad.State.Strict
 import Data.Functor.Identity
 import Level1
+import System.Environment (withArgs)
 import Test.Prelude
 
 tests :: NamedTests
 tests = nameTests 1
   [ TestCase $ assertEqual "результат и счётчик" (runState (runExceptT checkpoint) 0) prediction
   , treeTests
-  , eitherTests
+  , TestList [eitherTests, errorTests]
+  , calculatorTests
   ]
 
 -- Эта сигнатура проверяет, что для обхода достаточно двух интерфейсов MTL.
@@ -53,3 +55,27 @@ eitherTests = TestList
   , TestCase $ assertEqual "внутренние альтернативы lift сохраняются"
       [Right 4, Right 5 :: Either String Int] (runEitherT (lift [4, 5]))
   ]
+
+errorTests :: Test
+errorTests = TestList
+  [ TestCase $ assertEqual "перехватывается ошибка" (Right 4 :: Either String Int) $
+      fromT (throwError "oops" `catchError` (pure . length))
+  , TestCase $ assertEqual "успех пропускает обработчик" (Right 3 :: Either String Int) $
+      fromT (pure 3 `catchError` error "лишний обработчик")
+  , TestCase $ assertEqual "сохраняется ошибка обработчика" (Left "handler" :: Either String Int) $
+      fromT (throwError "first" `catchError` const (throwError "handler"))
+  ]
+
+calculatorTests :: Test
+calculatorTests = TestList $ map calc
+  [ ([], Left "Input error: at least one number expected")
+  , (["23"], Right 23)
+  , (["30", "5", "2"], Right 3)
+  , (["30", "bad"], Left "Input error: bad is invalid number")
+  , (["30", "0", "bad"], Left "Input error: bad is invalid number")
+  , (["30", "0"], Left "Eval error: Division by zero!")
+  , (["30", "0", "5"], Left "Eval error: Division by zero!")
+  ]
+  where
+    calc (args, expected) = TestCase $
+      withArgs args mainCalc >>= assertEqual (show args) expected

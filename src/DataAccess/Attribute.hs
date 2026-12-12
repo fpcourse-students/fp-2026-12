@@ -4,6 +4,7 @@ module DataAccess.Attribute where
 -- Мы используем Text, вместо String, потому что он эффективнее
 -- и его используют библиотеки, от которых мы зависим.
 import Data.Text (Text)
+import MetaUtils (todo)
 
 -- | Имя атрибута таблицы.
 newtype AttrName = AttrName { getAttrName :: Text }
@@ -68,3 +69,6 @@ pk x = x { attrIsPK = True }
 
 unique :: AttrProps -> AttrProps
 unique x = x { attrIsUnique = True }
+
+nullable :: AttrProps -> AttrProps
+nullable = todo ("nullable" :: String)

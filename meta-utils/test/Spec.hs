@@ -7,7 +7,7 @@ import TypeCheckSpec qualified
 import PublishSpec qualified
 
 data Data a = Ok !a | NotOk deriving Show
-data Data' f a = Ok' !(f a) | NotOk' deriving Show
+data Data' f a = Ok' !(f a) | NotOk' deriving (Show, Functor)
 data Data'' e a = Ok'' !a | NotOk'' !e deriving Show
 data ExceptT e (m :: Type -> Type) a
 
@@ -27,6 +27,8 @@ todoImpl ''Applicative ''Data
 todoImpl ''Monad ''Data
 todoImpl ''Foldable ''Data
 todoImpl ''Traversable ''Data
+todoTransImpl ''Applicative ''Data'
+todoTransImpl ''Monad ''Data'
 todoImpl ''MonadTrans ''Data'
 todoImpl ''MonadError ''Data''
 todoImpl ''MonadError ''ExceptT
@@ -49,6 +51,8 @@ testMacro = TestList
   , TestCase $ assertThrows $ value /= value
   , TestCase $ assertThrows $ fmap (+1) value
   , TestCase $ assertThrows $ value >>= \x -> value >>= \y -> pure (x + y)
+  , TestCase $ assertThrows (pure True :: Data' Maybe Bool)
+  , TestCase $ assertThrows (Ok' (Just True) >>= \flag -> Ok' (Just (not flag)))
   , TestCase $ assertThrows (lift (Identity 42) :: Data' Identity Int)
   , TestCase $ assertThrows (throwError "aaaa" :: Data'' String Int)
   , TestCase $ assertThrows (catchError undefined undefined :: ExceptT String Identity Int)

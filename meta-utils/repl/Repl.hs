@@ -1,10 +1,9 @@
--- | Область видимости для @make repl@: GHCi открывает этот модуль, а вместе
--- с ним всё, что импортировано сюда, то есть все уровни домашки сразу.
--- Редактировать не нужно; одноимённые функции разных уровней различайте
--- квалификацией: @Level1.f@, @Level2.f@.
+-- | Область видимости для @make repl@. Операции библиотеки доступны
+-- с префиксом DB, например @DB.findOne@.
 module Repl () where
 
-import Examples
+import DataAccess.Example
+import DataAccess.Prelude ((.==))
+import DataAccess.Prelude qualified as DB
 import Level1
-import Level2
 import Level3
